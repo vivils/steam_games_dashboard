@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Image with Points</title>
+    <style>
+        .image-container {
+            position: relative;
+            display: inline-block;
+            margin: 20px;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .point {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background-color: red;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .point-label {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            background-color: rgba(0,0,0,0.7);
+            padding: 2px 6px;
+            border-radius: 3px;
+            white-space: nowrap;
+        }
+
+        .controls {
+            margin: 20px;
+        }
+
+        button {
+            margin: 5px;
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="controls">
+    <button onclick="clearPoints()">Clear All Points</button>
+    <button onclick="loadPoints()">Load Points from Server</button>
+    <input type="text" id="pointLabel" placeholder="Point label" value="Point">
+</div>
+
+<div class="image-container" id="imageContainer">
+    <img src="/images/tampere-map-official.png" alt="Base Image" id="baseImage"
+         onclick="handleImageClick(event)">
+
+    <!-- Points will be added here dynamically -->
+    <div th:each="point : ${points}"
+         class="point"
+         th:style="'left:' + ${point.x} + 'px; top:' + ${point.y} + 'px;'"
+         th:data-x="${point.x}"
+         th:data-y="${point.y}">
+        <div class="point-label" th:text="${point.label}"></div>
+    </div>
+</div>
+
+<script>
+    const imageContainer = document.getElementById('imageContainer');
+    const baseImage = document.getElementById('baseImage');
+
+    // Handle clicking on the image to add points
+    function handleImageClick(event) {
+        const rect = baseImage.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        const label = document.getElementById('pointLabel').value || 'Point';
+
+        addPointToDOM(x, y, label);
+        savePointToServer(x, y, label);
+    }
+
+    // Add point to DOM
+    function addPointToDOM(x, y, label) {
+        const pointDiv = document.createElement('div');
+        pointDiv.className = 'point';
+        pointDiv.style.left = x + 'px';
+        pointDiv.style.top = y + 'px';
+        pointDiv.dataset.x = x;
+        pointDiv.dataset.y = y;
+
+        const labelDiv = document.createElement('div');
+        labelDiv.className = 'point-label';
+        labelDiv.textContent = label;
+
+        pointDiv.appendChild(labelDiv);
+        imageContainer.appendChild(pointDiv);
+    }
+
+    // Save point to server
+    function savePointToServer(x, y, label) {
+        fetch('/add-point', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ x: x, y: y, label: label })
+        })
+        .then(response => response.json())
+        .catch(error => console.error('Error:', error));
+    }
+
+    // Load points from server
+    function loadPoints() {
+        fetch('/get-points')
+            .then(response => response.json())
+            .then(points => {
+                // Clear existing points (except the image)
+                while (imageContainer.children.length > 1) {
+                    imageContainer.removeChild(imageContainer.lastChild);
+                }
+
+                // Add loaded points
+                points.forEach(point => {
+                    addPointToDOM(point.x, point.y, point.label);
+                });
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+    // Clear all points
+    function clearPoints() {
+        // Clear from DOM
+        while (imageContainer.children.length > 1) {
+            imageContainer.removeChild(imageContainer.lastChild);
+        }
+
+        // Clear from server (you might want to implement this endpoint)
+        points = [];
+    }
+
+    // Load initial points on page load
+    window.addEventListener('load', loadPoints);
+</script>
+</body>
+</html>

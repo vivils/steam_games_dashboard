@@ -1,0 +1,11 @@
+{
+  "ServiceDelivery": {
+    "ResponseTimestamp": 1700000000,
+    "ProducerRef": {
+      "value": "PROD123"
+    },
+    "Status": true,
+    "MoreData": false,
+    "VehicleMonitoringDelivery": []
+  }
+}

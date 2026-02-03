@@ -1,0 +1,55 @@
+{
+  "ServiceDelivery": {
+    "ResponseTimestamp": 1770035910000,
+    "ProducerRef": {
+      "value": "ITS Factory"
+    },
+    "Status": true,
+    "MoreData": false,
+    "VehicleMonitoringDelivery": [
+      {
+        "VehicleActivity": [
+          {
+            "ValidUntilTime": 1770035967286,
+            "RecordedAtTime": 1770035907286,
+            "MonitoredVehicleJourney": {
+              "LineRef": {
+                "value": "30"
+              },
+              "DirectionRef": {
+                "value": "1"
+              },
+              "FramedVehicleJourneyRef": {
+                "DataFrameRef": {
+                  "value": "2026-02-02"
+                },
+                "DatedVehicleJourneyRef": "1420"
+              },
+              "OperatorRef": {
+                "value": "6990"
+              },
+              "OriginName": {
+                "value": "Pyynikintori F",
+                "lang": "fi"
+              },
+              "DestinationName": {
+                "value": "Kyösti",
+                "lang": "fi"
+              },
+              "Monitored": true,
+              "VehicleLocation": {
+                "Longitude": 23.7440109,
+                "Latitude": 61.4703865
+              },
+              "Bearing": 273,
+              "Delay": "-P0Y0M0DT0H2M45.000S",
+              "VehicleRef": {
+                "value": "6990_415"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
